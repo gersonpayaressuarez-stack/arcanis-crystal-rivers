@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Arcanis: Crystal of Rivers</title>
+  <style>
+    :root{
+      --bg:#071a27;
+      --panel:#0d2d3d;
+      --panel2:#123f50;
+      --water:#2fb7d4;
+      --clean:#71e3c1;
+      --danger:#ff6b4a;
+      --gold:#ffc857;
+      --text:#f4fbff;
+      --muted:#add1de;
+      --line:#1f6477;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      font-family: "Trebuchet MS", Arial, sans-serif;
+      color:var(--text);
+      background:
+        radial-gradient(circle at 20% 10%, rgba(47,183,212,.15), transparent 26%),
+        linear-gradient(180deg,#04121c 0%,#0a2532 55%,#071a27 100%);
+      min-height:100vh;
+    }
+    button{font:inherit}
+    .app{max-width:1100px;margin:auto;padding:18px}
+    .topbar{
+      position:sticky;top:10px;z-index:10;
+      display:flex;gap:12px;justify-content:space-between;align-items:center;
+      padding:12px 14px;background:rgba(7,26,39,.9);
+      border:1px solid var(--line);border-radius:18px;backdrop-filter:blur(8px)
+    }
+    .brand{font-weight:900;letter-spacing:1px}
+    .lang{
+      border:1px solid var(--gold);background:transparent;color:var(--gold);
+      padding:9px 13px;border-radius:12px;cursor:pointer;font-weight:800
+    }
+    .hero{
+      margin-top:22px;padding:34px 22px;text-align:center;
+      border:1px solid var(--line);border-radius:28px;
+      background:linear-gradient(145deg,rgba(18,63,80,.94),rgba(7,26,39,.95));
+      box-shadow:0 20px 50px rgba(0,0,0,.25)
+    }
+    .crystal{font-size:72px;filter:drop-shadow(0 0 18px rgba(47,183,212,.5))}
+    h1{font-size:clamp(2rem,6vw,4rem);margin:8px 0}
+    .subtitle{max-width:760px;margin:0 auto;color:var(--muted);font-size:1.05rem;line-height:1.6}
+    .namebox{display:flex;gap:10px;max-width:520px;margin:22px auto 0}
+    .namebox input{
+      flex:1;min-width:0;padding:13px;border-radius:12px;border:1px solid var(--line);
+      background:#061923;color:white;outline:none
+    }
+    .primary{
+      border:0;background:linear-gradient(135deg,var(--gold),#ff9f43);color:#1a2430;
+      padding:13px 18px;border-radius:12px;font-weight:900;cursor:pointer
+    }
+    .primary:hover{transform:translateY(-1px)}
+    .dashboard{
+      display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0
+    }
+    .stat{
+      background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px
+    }
+    .stat small{color:var(--muted)}
+    .stat strong{display:block;font-size:1.35rem;margin-top:4px}
+    .progress-wrap{margin:16px 0}
+    .progress-bg{height:15px;background:#031017;border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+    .progress{height:100%;width:0;background:linear-gradient(90deg,var(--danger),var(--gold),var(--clean));transition:.4s}
+    .river-card{
+      position:relative;overflow:hidden;min-height:210px;border-radius:24px;
+      border:1px solid var(--line);background:linear-gradient(#173947 0 38%, #705739 38% 48%, #205c76 48% 100%);
+      margin:18px 0;
+    }
+    .sky{position:absolute;inset:0 0 auto 0;height:38%;background:linear-gradient(#72c5da,#b9eef3);transition:.5s}
+    .bank{position:absolute;left:0;right:0;top:38%;height:10%;background:#7b5e38}
+    .river{
+      position:absolute;left:0;right:0;bottom:0;height:52%;
+      background:linear-gradient(180deg,#5d847a,#466d69);transition:.5s
+    }
+    .river.clean{background:linear-gradient(180deg,#41c6dc,#1a8db6)}
+    .trash{position:absolute;bottom:25px;left:10%;font-size:28px;transition:.4s}
+    .trash.t2{left:32%;bottom:50px}.trash.t3{left:62%;bottom:22px}.trash.t4{left:82%;bottom:48px}
+    .trash.hidden{opacity:0;transform:translateY(20px)}
+    .fish{position:absolute;bottom:55px;right:16%;font-size:30px}
+    .river-label{
+      position:absolute;left:16px;top:14px;background:rgba(0,0,0,.4);
+      padding:7px 10px;border-radius:10px;font-weight:900
+    }
+    .game{
+      display:none;background:var(--panel);border:1px solid var(--line);
+      border-radius:24px;padding:20px;margin:18px 0
+    }
+    .game.active{display:block}
+    .level-tag{display:inline-block;background:#06212d;color:var(--gold);border:1px solid var(--gold);padding:7px 10px;border-radius:999px;font-weight:900}
+    .question{font-size:1.35rem;line-height:1.45;margin:16px 0}
+    .options{display:grid;gap:10px}
+    .option{
+      text-align:left;border:1px solid var(--line);background:var(--panel2);color:white;
+      border-radius:14px;padding:14px;cursor:pointer;transition:.2s
+    }
+    .option:hover{border-color:var(--water);transform:translateX(3px)}
+    .option:disabled{opacity:.75;cursor:not-allowed;transform:none}
+    .feedback{
+      display:none;margin-top:14px;padding:14px;border-radius:14px;line-height:1.5;
+      background:#071f2b;border-left:5px solid var(--water)
+    }
+    .feedback.show{display:block}
+    .badges{
+      display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:18px
+    }
+    .badge{
+      text-align:center;padding:14px 8px;border:1px dashed #567785;border-radius:15px;
+      opacity:.35;background:#081f2b
+    }
+    .badge.unlocked{opacity:1;border-style:solid;border-color:var(--gold);box-shadow:0 0 18px rgba(255,200,87,.15)}
+    .badge .icon{font-size:28px}
+    .photos{
+      margin:22px 0;background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:20px
+    }
+    .photo-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    .photo-slot{
+      min-height:190px;border:2px dashed #4f7b89;border-radius:18px;display:grid;place-items:center;
+      text-align:center;color:var(--muted);padding:18px;background:#081f2a
+    }
+    .actions{
+      background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:20px;margin:22px 0
+    }
+    .action-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+    .action-card{background:#0a2230;border:1px solid var(--line);border-radius:16px;padding:16px;line-height:1.5}
+    .footer{text-align:center;color:var(--muted);padding:28px 8px 50px}
+    .modal{
+      display:none;position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:30;
+      align-items:center;justify-content:center;padding:20px
+    }
+    .modal.show{display:flex}
+    .modal-card{
+      width:min(560px,100%);background:#0a2634;border:1px solid var(--gold);
+      border-radius:24px;padding:24px;text-align:center
+    }
+    .modal-card h2{font-size:2rem}
+    .final-score{font-size:3rem;font-weight:900;color:var(--gold)}
+    @media(max-width:780px){
+      .dashboard{grid-template-columns:1fr 1fr}
+      .badges{grid-template-columns:1fr 1fr}
+      .action-grid,.photo-grid{grid-template-columns:1fr}
+      .topbar{top:6px}
+      .namebox{flex-direction:column}
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="brand">💎 ARCANIS · CRYSTAL OF RIVERS</div>
+    <button class="lang" id="langBtn">ENGLISH</button>
+  </div>
+
+  <section class="hero">
+    <div class="crystal">💎</div>
+    <h1 data-es="El Cristal de los Ríos" data-en="The Crystal of Rivers">El Cristal de los Ríos</h1>
+    <p class="subtitle"
+      data-es="El río Cauca necesita guardianes. Supera tres niveles, toma decisiones y descubre cómo tus acciones pueden proteger el río en Caucasia."
+      data-en="The Cauca River needs guardians. Complete three levels, make decisions, and discover how your actions can protect the river in Caucasia.">
+      El río Cauca necesita guardianes. Supera tres niveles, toma decisiones y descubre cómo tus acciones pueden proteger el río en Caucasia.
+    </p>
+    <div class="namebox">
+      <input id="playerName" maxlength="20" placeholder="Escribe tu nombre" />
+      <button class="primary" id="startBtn" data-es="Comenzar misión" data-en="Start mission">Comenzar misión</button>
+    </div>
+  </section>
+
+  <section class="dashboard">
+    <div class="stat"><small data-es="Jugador" data-en="Player">Jugador</small><strong id="playerLabel">—</strong></div>
+    <div class="stat"><small data-es="Puntos" data-en="Points">Puntos</small><strong id="score">0</strong></div>
+    <div class="stat"><small data-es="Nivel" data-en="Level">Nivel</small><strong id="level">0 / 3</strong></div>
+    <div class="stat"><small data-es="Estado del río" data-en="River status">Estado del río</small><strong id="riverState">En riesgo</strong></div>
+  </section>
+
+  <div class="progress-wrap">
+    <div class="progress-bg"><div class="progress" id="progress"></div></div>
+  </div>
+
+  <section class="river-card">
+    <div class="sky" id="sky"></div>
+    <div class="bank"></div>
+    <div class="river" id="river"></div>
+    <span class="trash" id="trash1">🗑️</span>
+    <span class="trash t2" id="trash2">🥤</span>
+    <span class="trash t3" id="trash3">🛍️</span>
+    <span class="trash t4" id="trash4">🧴</span>
+    <span class="fish">🐟</span>
+    <div class="river-label" data-es="Río Cauca · Caucasia" data-en="Cauca River · Caucasia">Río Cauca · Caucasia</div>
+  </section>
+
+  <section class="game" id="game">
+    <span class="level-tag" id="levelTag">Nivel 1 · El río sano</span>
+    <div class="question" id="question"></div>
+    <div class="options" id="options"></div>
+    <div class="feedback" id="feedback"></div>
+    <button class="primary" id="nextBtn" style="display:none;margin-top:14px" data-es="Siguiente" data-en="Next">Siguiente</button>
+  </section>
+
+  <section class="badges">
+    <div class="badge" id="b1"><div class="icon">💧</div><strong data-es="Guardián del agua" data-en="Water Guardian">Guardián del agua</strong></div>
+    <div class="badge" id="b2"><div class="icon">🐟</div><strong data-es="Protector de los peces" data-en="Fish Protector">Protector de los peces</strong></div>
+    <div class="badge" id="b3"><div class="icon">⛏️</div><strong data-es="Alerta de mercurio" data-en="Mercury Alert">Alerta de mercurio</strong></div>
+    <div class="badge" id="b4"><div class="icon">🛡️</div><strong data-es="Defensor del Nechí" data-en="Defender of Nechí">Defensor del Nechí</strong></div>
+  </section>
+
+  <section class="photos">
+    <h2 data-es="Realidad y posibilidad" data-en="Reality and possibility">Realidad y posibilidad</h2>
+    <p data-es="Reemplaza estos espacios con una foto original tomada por tu Orden y con su versión generada con IA sin contaminación."
+       data-en="Replace these spaces with an original photo taken by your Order and its AI-generated version without pollution.">
+       Reemplaza estos espacios con una foto original tomada por tu Orden y con su versión generada con IA sin contaminación.
+    </p>
+    <div class="photo-grid">
+      <div class="photo-slot">📷<br><span data-es="FOTO REAL DE LA ORDEN<br>Río, caño o quebrada cercana" data-en="REAL PHOTO BY THE ORDER<br>River, stream, or nearby waterway">FOTO REAL DE LA ORDEN<br>Río, caño o quebrada cercana</span></div>
+      <div class="photo-slot">✨<br><span data-es="VERSIÓN CON IA<br>La misma escena sin contaminación" data-en="AI VERSION<br>The same scene without pollution">VERSIÓN CON IA<br>La misma escena sin contaminación</span></div>
+    </div>
+  </section>
+
+  <section class="actions">
+    <h2 data-es="Tu misión continúa fuera del juego" data-en="Your mission continues outside the game">Tu misión continúa fuera del juego</h2>
+    <div class="action-grid">
+      <div class="action-card">🎒 <b data-es="Estudiante" data-en="Student">Estudiante</b><br><span data-es="No arrojes residuos, comparte información clara y participa en acciones de cuidado del agua." data-en="Do not throw waste, share clear information, and take part in water-care actions.">No arrojes residuos, comparte información clara y participa en acciones de cuidado del agua.</span></div>
+      <div class="action-card">🏠 <b data-es="Familia" data-en="Family">Familia</b><br><span data-es="Infórmate sobre la contaminación del río y conversa en casa sobre los riesgos y las acciones posibles." data-en="Learn about river pollution and talk at home about risks and possible actions.">Infórmate sobre la contaminación del río y conversa en casa sobre los riesgos y las acciones posibles.</span></div>
+      <div class="action-card">🎣 <b data-es="Comunidad ribereña" data-en="Riverside community">Comunidad ribereña</b><br><span data-es="Evita exponerte a zonas peligrosas y busca canales responsables para reportar contaminación." data-en="Avoid dangerous areas and use responsible channels to report pollution.">Evita exponerte a zonas peligrosas y busca canales responsables para reportar contaminación.</span></div>
+    </div>
+  </section>
+
+  <div class="footer">
+    <span data-es="Defenders of Arcanis · Misión II · Crystal of Rivers" data-en="Defenders of Arcanis · Mission II · Crystal of Rivers">Defenders of Arcanis · Misión II · Crystal of Rivers</span>
+  </div>
+</div>
+
+<div class="modal" id="modal">
+  <div class="modal-card">
+    <div style="font-size:54px">🏆</div>
+    <h2 id="finalTitle">Misión completada</h2>
+    <div class="final-score" id="finalScore">0 pts</div>
+    <p id="finalText"></p>
+    <button class="primary" onclick="location.reload()" data-es="Jugar otra vez" data-en="Play again">Jugar otra vez</button>
+  </div>
+</div>
+
+<script>
+let lang = 'es';
+let score = 0;
+let current = 0;
+let answered = false;
+let riverHealth = 30;
+
+const data = {
+  es: [
+    {
+      tag:"Nivel 1 · El río sano",
+      q:"Ves a una persona dejando bolsas y botellas cerca de la orilla del río Cauca. ¿Qué haces?",
+      opts:[
+        {t:"Lo ignoro. No es mi problema.",p:-10,f:"Ignorarlo permite que el problema continúe. La basura puede terminar en el agua."},
+        {t:"Le hablo con respeto y le propongo recoger los residuos.",p:20,f:"Buena decisión. Actuar con respeto y reducir residuos ayuda a cuidar el entorno."},
+        {t:"Tomo una foto desde un lugar seguro y busco un canal responsable para reportarlo.",p:30,f:"Excelente. Documentar sin exponerte y buscar un canal responsable combina acción y seguridad."}
+      ]
+    },
+    {
+      tag:"Nivel 2 · La amenaza",
+      q:"En clase aprendiste que el mercurio y la minería ilegal están relacionados con la contaminación del río y con peces contaminados. ¿Cuál es la mejor reacción?",
+      opts:[
+        {t:"Compartir cualquier rumor sin verificar.",p:-10,f:"La desinformación puede confundir. El proyecto exige información correcta, clara y verificable."},
+        {t:"Explicar a otras personas lo aprendido y usar información revisada.",p:30,f:"Correcto. Informar con claridad ayuda a que la comunidad comprenda el problema."},
+        {t:"Entrar a una zona de minería para investigar por mi cuenta.",p:-20,f:"No. La guía indica que no deben entrar a zonas de minería ni acercarse a situaciones peligrosas."}
+      ]
+    },
+    {
+      tag:"Nivel 3 · La acción",
+      q:"Tu colegio quiere hacer algo por el río. ¿Qué propuesta encaja mejor con la misión de Arcanis?",
+      opts:[
+        {t:"Crear una campaña local con fotos propias, acciones concretas y mensajes para estudiantes y familias.",p:35,f:"Excelente. Es local, útil, visual y orientada a personas reales de Caucasia."},
+        {t:"Copiar una página genérica sobre cualquier río del mundo.",p:-15,f:"Eso no cumple la regla de oro: el proyecto debe ser inconfundiblemente de Caucasia."},
+        {t:"Hacer solo un texto largo sin interacción.",p:0,f:"Puede informar, pero la misión pide una herramienta que la gente quiera usar y compartir."}
+      ]
+    }
+  ],
+  en: [
+    {
+      tag:"Level 1 · The healthy river",
+      q:"You see a person leaving bags and bottles near the Cauca River bank. What do you do?",
+      opts:[
+        {t:"I ignore it. It is not my problem.",p:-10,f:"Ignoring it allows the problem to continue. Waste can end up in the water."},
+        {t:"I speak respectfully and suggest picking up the waste.",p:20,f:"Good decision. Respectful action and reducing waste help protect the environment."},
+        {t:"I take a photo from a safe place and look for a responsible way to report it.",p:30,f:"Excellent. Documenting safely and using a responsible reporting channel combines action and safety."}
+      ]
+    },
+    {
+      tag:"Level 2 · The threat",
+      q:"In class, you learned that mercury and illegal mining are connected to river pollution and contaminated fish. What is the best reaction?",
+      opts:[
+        {t:"Share any rumor without checking it.",p:-10,f:"Misinformation can confuse people. The project requires correct, clear, and verifiable information."},
+        {t:"Explain what we learned and use reviewed information.",p:30,f:"Correct. Clear information helps the community understand the problem."},
+        {t:"Enter a mining area to investigate by myself.",p:-20,f:"No. The guide says students must not enter mining areas or approach dangerous situations."}
+      ]
+    },
+    {
+      tag:"Level 3 · The action",
+      q:"Your school wants to do something for the river. Which proposal best fits the Arcanis mission?",
+      opts:[
+        {t:"Create a local campaign with our own photos, concrete actions, and messages for students and families.",p:35,f:"Excellent. It is local, useful, visual, and designed for real people in Caucasia."},
+        {t:"Copy a generic page that could be about any river in the world.",p:-15,f:"That breaks the golden rule: the project must be unmistakably from Caucasia."},
+        {t:"Make only a long text with no interaction.",p:0,f:"It can inform, but the mission asks for a tool people actually want to use and share."}
+      ]
+    }
+  ]
+};
+
+const $ = id => document.getElementById(id);
+
+function setLanguage(newLang){
+  lang = newLang;
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-es]").forEach(el=>{
+    el.innerHTML = el.dataset[lang];
+  });
+  $("langBtn").textContent = lang === "es" ? "ENGLISH" : "ESPAÑOL";
+  $("playerName").placeholder = lang === "es" ? "Escribe tu nombre" : "Type your name";
+  updateUI();
+  if(current < 3 && $("game").classList.contains("active")) renderLevel();
+}
+$("langBtn").addEventListener("click",()=>setLanguage(lang==="es"?"en":"es"));
+
+$("startBtn").addEventListener("click",()=>{
+  const name = $("playerName").value.trim() || (lang==="es"?"Guardián":"Guardian");
+  $("playerLabel").textContent = name;
+  $("game").classList.add("active");
+  current = 0; score=0; riverHealth=30;
+  renderLevel();
+  $("game").scrollIntoView({behavior:"smooth", block:"center"});
+});
+
+function renderLevel(){
+  answered = false;
+  const item = data[lang][current];
+  $("levelTag").textContent = item.tag;
+  $("question").textContent = item.q;
+  $("options").innerHTML = "";
+  $("feedback").className = "feedback";
+  $("nextBtn").style.display = "none";
+
+  item.opts.forEach((o,i)=>{
+    const b = document.createElement("button");
+    b.className = "option";
+    b.textContent = String.fromCharCode(65+i)+". "+o.t;
+    b.onclick = ()=>answer(o);
+    $("options").appendChild(b);
+  });
+  updateUI();
+}
+
+function answer(opt){
+  if(answered) return;
+  answered = true;
+  score += opt.p;
+  riverHealth = Math.max(0, Math.min(100, riverHealth + opt.p/2));
+  document.querySelectorAll(".option").forEach(b=>b.disabled=true);
+  $("feedback").textContent = (opt.p>0 ? "✅ " : opt.p<0 ? "⚠️ " : "ℹ️ ") + opt.f + " (" + (opt.p>0?"+":"") + opt.p + " pts)";
+  $("feedback").className = "feedback show";
+  $("nextBtn").style.display = "inline-block";
+  unlockBadges();
+  updateUI();
+  updateRiver();
+}
+
+$("nextBtn").addEventListener("click",()=>{
+  current++;
+  if(current >= 3){ finish(); return; }
+  renderLevel();
+});
+
+function unlockBadges(){
+  if(score >= 20) $("b1").classList.add("unlocked");
+  if(current >= 1 && score >= 40) $("b2").classList.add("unlocked");
+  if(current >= 1 && score >= 55) $("b3").classList.add("unlocked");
+  if(current >= 2 && score >= 75) $("b4").classList.add("unlocked");
+}
+
+function updateUI(){
+  $("score").textContent = score;
+  $("level").textContent = Math.min(current+1,3)+" / 3";
+  $("progress").style.width = (current/3*100) + "%";
+  const state = riverHealth >= 65 ? (lang==="es"?"En recuperación":"Recovering")
+              : riverHealth >= 35 ? (lang==="es"?"Vulnerable":"Vulnerable")
+              : (lang==="es"?"En riesgo":"At risk");
+  $("riverState").textContent = state;
+}
+
+function updateRiver(){
+  if(riverHealth >= 55) $("river").classList.add("clean");
+  else $("river").classList.remove("clean");
+  const trashCount = riverHealth >= 75 ? 4 : riverHealth >= 55 ? 3 : riverHealth >= 40 ? 2 : 0;
+  for(let i=1;i<=4;i++){
+    if(i<=trashCount) $("trash"+i).classList.add("hidden");
+  }
+  $("sky").style.filter = riverHealth < 35 ? "grayscale(.35) brightness(.7)" : "none";
+}
+
+function finish(){
+  $("progress").style.width = "100%";
+  unlockBadges();
+  const good = score >= 70;
+  $("finalTitle").textContent = lang==="es" ? "Misión completada" : "Mission completed";
+  $("finalScore").textContent = score+" pts";
+  $("finalText").textContent = lang==="es"
+    ? (good ? "Has demostrado que un Guardián de Arcanis no solo conoce el problema: también toma decisiones responsables para proteger el río Cauca." :
+              "Completaste la misión. Repite el reto y busca decisiones que informen, protejan y ayuden al río Cauca.")
+    : (good ? "You proved that an Arcanis Guardian does not only know the problem: they also make responsible decisions to protect the Cauca River." :
+              "You completed the mission. Play again and look for decisions that inform, protect, and help the Cauca River.");
+  $("modal").classList.add("show");
+}
+</script>
+</body>
+</html>
